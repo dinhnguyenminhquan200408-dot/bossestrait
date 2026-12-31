@@ -40,6 +40,15 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | armoring | +30% armor |
 | shield | Takes 40% less arrow damage |
 | plated | Takes 40% less arrow damage |
+| vampire | Heals 30% of the damage it deals |
+| thorns_skin | Reflects 15% of melee damage |
+| adaptive | 10% less per repeated damage type, up to 50% |
+| summoner | Calls 3 vexes at 70% and 30% health |
+| grappler | Every 15 s pulls the farthest player in |
+| shockwave | 5 hits within 3 s knock players back |
+| mana_eater | Hits drain 30 Iron's Spells mana and heal the boss 2% |
+| last_stand | At 10% health, immune for 5 s, then takes 50% more damage |
+| frenzy | Each hit gives +5% speed and damage (max 10), reset after 8 s without a hit |
 | slow_hit | Boss hits apply Overly Heavy Weapon for 5 s |
 | echoing_strikes | Boss always has Echoing Strikes IV |
 

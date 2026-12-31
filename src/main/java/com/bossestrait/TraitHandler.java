@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -61,7 +62,7 @@ public class TraitHandler {
         return names == null ? List.of() : new ArrayList<>(names);
     }
 
-    private static List<Trait> traitsOf(LivingEntity mob) {
+    static List<Trait> traitsOf(LivingEntity mob) {
         List<Trait> result = new ArrayList<>();
         for (String name : traitNames(mob)) {
             Trait trait = TraitConfig.all().get(name);
@@ -383,7 +384,8 @@ public class TraitHandler {
                 event.setAmount((float) (event.getAmount() * keep));
             }
         }
-        if (!(event.getSource().getEntity() instanceof LivingEntity boss) || victim == boss) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity boss) || victim == boss
+                || event.getSource().is(DamageTypes.THORNS)) return;
 
         // Checked here so that a raised shield can still be disarmed.
         if (victim instanceof ServerPlayer player && player.invulnerableTime <= 10) tryDisarm(boss, player);
@@ -444,7 +446,7 @@ public class TraitHandler {
     public void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getSource().getEntity() instanceof LivingEntity boss) || boss.level().isClientSide()) return;
         LivingEntity victim = event.getEntity();
-        if (victim == boss || event.getNewDamage() <= 0) return;
+        if (victim == boss || event.getNewDamage() <= 0 || event.getSource().is(DamageTypes.THORNS)) return;
 
         double wear = 1;
         for (Trait trait : traitsOf(boss)) {

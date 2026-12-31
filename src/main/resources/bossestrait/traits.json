@@ -240,5 +240,48 @@
   },
   "plated": {
     "arrow_damage_reduction": 0.4
+  },
+  "vampire": {
+    "lifesteal": 0.3
+  },
+  "thorns_skin": {
+    "reflect": 0.15
+  },
+  "adaptive": {
+    "adapt_step": 0.1,
+    "adapt_max": 0.5
+  },
+  "summoner": {
+    "summon": {
+      "mob": "minecraft:vex",
+      "count": 3,
+      "below": [
+        0.7,
+        0.3
+      ]
+    }
+  },
+  "grappler": {
+    "pull_seconds": 15,
+    "pull_radius": 30
+  },
+  "shockwave": {
+    "shockwave_hits": 5,
+    "shockwave_window_seconds": 3,
+    "shockwave_radius": 6
+  },
+  "mana_eater": {
+    "mana_drain": 30,
+    "mana_heal_fraction": 0.02
+  },
+  "last_stand": {
+    "last_stand_below": 0.1,
+    "last_stand_seconds": 5,
+    "last_stand_weakness": 1.5
+  },
+  "frenzy": {
+    "frenzy_step": 0.05,
+    "frenzy_max": 10,
+    "frenzy_reset_seconds": 8
   }
 }

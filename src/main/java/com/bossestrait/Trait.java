@@ -19,6 +19,11 @@ public class Trait {
     double guard_damage = 40;
     double guard_health_fraction = 0.1;
     Transform transform;
+    double lifesteal, reflect, adapt_step, adapt_max, mana_drain, mana_heal_fraction;
+    double last_stand_below, last_stand_weakness = 1, frenzy_step, pull_radius = 30, shockwave_radius = 6;
+    int last_stand_seconds = 5, frenzy_max = 10, frenzy_reset_seconds = 8, pull_seconds;
+    int shockwave_hits, shockwave_window_seconds = 3;
+    Summon summon;
     double arrow_damage_reduction;
     List<Effect> while_low_effects;
     List<RandomEffect> random_effects;
@@ -60,6 +65,12 @@ public class Trait {
         String target = "players";
         int min_wait = 20;
         int max_wait = 40;
+    }
+
+    static class Summon {
+        String mob;
+        int count = 3;
+        List<Double> below;
     }
 
     static class Transform {
