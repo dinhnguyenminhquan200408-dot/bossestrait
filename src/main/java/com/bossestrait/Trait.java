@@ -12,6 +12,13 @@ public class Trait {
     double armor_max;
     Burst burst;
     boolean totem;
+    int decay_after_seconds = 30;
+    int decay_interval_seconds = 2;
+    double disarm_chance;
+    double guard_chance;
+    double guard_damage = 40;
+    double guard_health_fraction = 0.1;
+    Transform transform;
     double armor_wear_multiplier = 1;
 
     static <T> List<T> safe(List<T> list) {
@@ -24,6 +31,8 @@ public class Trait {
             list.forEach(e -> ids.add(e.id));
         }
         if (burst != null && burst.then != null) ids.add(burst.then.id);
+        if (transform != null && transform.charge != null) ids.add(transform.charge.id);
+        if (transform != null && transform.buff != null) ids.add(transform.buff.id);
         return ids;
     }
 
@@ -39,6 +48,15 @@ public class Trait {
         int seconds = 10;
         double below = 0.5;
         double chance = 1;
+    }
+
+    static class Transform {
+        double below = 0.4;
+        int delay_seconds = 15;
+        Effect charge;
+        double health_bonus;
+        double damage_multiplier = 1;
+        Effect buff;
     }
 
     static class Burst {

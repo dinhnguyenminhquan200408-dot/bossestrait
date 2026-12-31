@@ -32,7 +32,7 @@ public class TraitCommand {
                 .then(Commands.literal("traits").executes(c ->
                         say(c, "Traits: " + String.join(", ", TraitConfig.all().keySet()))))
                 .then(Commands.literal("reload").executes(c -> {
-                    if (!TraitConfig.load()) return fail(c, "traits-v2.json has an error, see the log. Old traits kept.");
+                    if (!TraitConfig.load()) return fail(c, "traits-v3.json has an error, see the log. Old traits kept.");
                     refreshLoaded(c);
                     return say(c, "Reloaded " + TraitConfig.all().size() + " traits");
                 })));

@@ -9,10 +9,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -21,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -39,6 +44,10 @@ public class TraitHandler {
     private static final String HITS_KEY = "bossestrait_hits_";
     private static final String BURST_END_KEY = "bossestrait_burst_end_";
     private static final String BURST_USED_KEY = "bossestrait_burst_used_";
+    private static final String DECAY_KEY = "bossestrait_decay_";
+    private static final String CHARGE_KEY = "bossestrait_charge_";
+    private static final String SAIYAN_KEY = "bossestrait_saiyan_";
+    private static final String DISARM_KEY = "bossestrait_disarm_until";
     private static final String TOTEM_KEY = "bossestrait_totem_used";
     private static final Set<String> WARNED = new HashSet<>();
     /** The effect we are adding right now, so bosses that ignore it (undead vs regen) still get it. */
@@ -136,6 +145,10 @@ public class TraitHandler {
                 addEffect(mob, holder, MobEffectInstance.INFINITE_DURATION, e.level);
                 passive.add(StringTag.valueOf(e.id));
             }
+            if (trait.transform != null && data.getBoolean(SAIYAN_KEY + name)) {
+                String buff = applyTransformBuffs(mob, name, trait.transform);
+                if (buff != null) passive.add(StringTag.valueOf(buff));
+            }
         }
         if (!passive.isEmpty()) data.put(PASSIVE_KEY, passive);
     }
@@ -180,7 +193,9 @@ public class TraitHandler {
                 }
             }
 
+            decayArmor(mob, name, trait);
             applyHitArmor(mob, name, trait);
+            tickTransform(mob, name, trait, health);
             tickBurst(mob, name, trait, health);
         }
     }
@@ -194,6 +209,96 @@ public class TraitHandler {
         double amount = Math.min(trait.armor_max, hits * trait.armor_per_hit);
         armor.addOrUpdateTransientModifier(new AttributeModifier(
                 modifierId(name, 100), amount, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** Iron Will: after a while without being hurt, the stored armor drains away. */
+    private static void decayArmor(LivingEntity mob, String name, Trait trait) {
+        if (trait.armor_per_hit <= 0) return;
+        CompoundTag data = mob.getPersistentData();
+        int hits = data.getInt(HITS_KEY + name);
+        long now = mob.level().getGameTime();
+        if (hits > 0 && now >= data.getLong(DECAY_KEY + name)) {
+            data.putInt(HITS_KEY + name, hits - 1);
+            data.putLong(DECAY_KEY + name, now + Math.max(1, trait.decay_interval_seconds) * 20L);
+        }
+    }
+
+    /** Super Saiyan: slowed while charging, then fully healed and stronger. Once per boss. */
+    private static void tickTransform(LivingEntity mob, String name, Trait trait, double health) {
+        Trait.Transform t = trait.transform;
+        if (t == null) return;
+        CompoundTag data = mob.getPersistentData();
+        if (data.getBoolean(SAIYAN_KEY + name)) return;
+        long now = mob.level().getGameTime();
+        String key = CHARGE_KEY + name;
+        if (!data.contains(key)) {
+            if (health >= t.below) return;
+            data.putLong(key, now + t.delay_seconds * 20L);
+            Holder<MobEffect> slow = t.charge == null ? null : effect(t.charge.id);
+            if (slow != null) addEffect(mob, slow, t.delay_seconds * 20, t.charge.level);
+        } else if (now >= data.getLong(key)) {
+            data.remove(key);
+            data.putBoolean(SAIYAN_KEY + name, true);
+            String buff = applyTransformBuffs(mob, name, t);
+            if (buff != null) {
+                ListTag passive = data.getList(PASSIVE_KEY, Tag.TAG_STRING);
+                passive.add(StringTag.valueOf(buff));
+                data.put(PASSIVE_KEY, passive);
+            }
+            mob.setHealth(mob.getMaxHealth());
+            mob.level().broadcastEntityEvent(mob, (byte) 35);
+        }
+    }
+
+    /** Returns the id of the lasting effect it added, or null. */
+    private static String applyTransformBuffs(LivingEntity mob, String name, Trait.Transform t) {
+        AttributeInstance health = attribute(mob, "minecraft:generic.max_health");
+        if (health != null) {
+            // Permanent, so the extra health is still there after the world reloads.
+            health.addOrReplacePermanentModifier(new AttributeModifier(modifierId(name, 200),
+                    t.health_bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        Holder<MobEffect> holder = t.buff == null ? null : effect(t.buff.id);
+        if (holder == null) return null;
+        addEffect(mob, holder, MobEffectInstance.INFINITE_DURATION, t.buff.level);
+        return t.buff.id;
+    }
+
+    /** Guard: a chance to block a big hit completely. */
+    private static boolean guards(LivingEntity mob, float amount) {
+        for (Trait trait : traitsOf(mob)) {
+            boolean big = amount > trait.guard_damage || amount > mob.getMaxHealth() * trait.guard_health_fraction;
+            if (big && mob.getRandom().nextDouble() < trait.guard_chance) return true;
+        }
+        return false;
+    }
+
+    /** Disarm: knocks the shield out of the player's hand first, otherwise the main hand item. */
+    private static void tryDisarm(LivingEntity boss, ServerPlayer player) {
+        double chance = 0;
+        for (Trait trait : traitsOf(boss)) chance = Math.max(chance, trait.disarm_chance);
+        long now = player.level().getGameTime();
+        CompoundTag data = player.getPersistentData();
+        if (chance <= 0 || now < data.getLong(DISARM_KEY) || boss.getRandom().nextDouble() >= chance) return;
+
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        for (InteractionHand h : InteractionHand.values()) {
+            if (player.getItemInHand(h).canPerformAction(ItemAbilities.SHIELD_BLOCK)) {
+                hand = h;
+                break;
+            }
+        }
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.isEmpty()) return;
+        ItemStack dropped = stack.copy();
+        player.stopUsingItem();
+        player.setItemInHand(hand, ItemStack.EMPTY);
+        ItemEntity item = player.drop(dropped, false, true);
+        if (item != null) {
+            item.setPickUpDelay(40);
+            item.setTarget(player.getUUID()); // only the owner can pick it up
+        }
+        data.putLong(DISARM_KEY, now + 100);
     }
 
     /** One Hit Wonder: a damage window under half health, followed by an effect on the boss. */
@@ -220,14 +325,29 @@ public class TraitHandler {
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getEntity() instanceof LivingEntity boss) || boss.level().isClientSide()
-                || event.getEntity() == boss) return;
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide()) return;
+        boolean unstoppable = event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (!unstoppable && guards(victim, event.getAmount())) {
+            event.setCanceled(true);
+            victim.level().playSound(null, victim.blockPosition(), SoundEvents.SHIELD_BLOCK,
+                    SoundSource.HOSTILE, 1f, 1f);
+            return;
+        }
+        if (!(event.getSource().getEntity() instanceof LivingEntity boss) || victim == boss) return;
+
+        // Checked here so that a raised shield can still be disarmed.
+        if (victim instanceof ServerPlayer player && player.invulnerableTime <= 10) tryDisarm(boss, player);
+
         CompoundTag data = boss.getPersistentData();
         for (String name : traitNames(boss)) {
             Trait trait = TraitConfig.all().get(name);
-            if (trait != null && trait.burst != null
-                    && boss.level().getGameTime() < data.getLong(BURST_END_KEY + name)) {
+            if (trait == null) continue;
+            if (trait.burst != null && boss.level().getGameTime() < data.getLong(BURST_END_KEY + name)) {
                 event.setAmount((float) (event.getAmount() * trait.burst.damage_multiplier));
+            }
+            if (trait.transform != null && data.getBoolean(SAIYAN_KEY + name)) {
+                event.setAmount((float) (event.getAmount() * trait.transform.damage_multiplier));
             }
         }
     }
@@ -242,6 +362,7 @@ public class TraitHandler {
             if (trait == null || trait.armor_per_hit <= 0) continue;
             CompoundTag data = mob.getPersistentData();
             data.putInt(HITS_KEY + name, data.getInt(HITS_KEY + name) + 1);
+            data.putLong(DECAY_KEY + name, mob.level().getGameTime() + trait.decay_after_seconds * 20L);
             applyHitArmor(mob, name, trait);
         }
     }
