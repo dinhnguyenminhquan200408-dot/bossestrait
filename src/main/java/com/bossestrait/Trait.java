@@ -19,6 +19,8 @@ public class Trait {
     double guard_damage = 40;
     double guard_health_fraction = 0.1;
     Transform transform;
+    List<Effect> while_low_effects;
+    List<RandomEffect> random_effects;
     double armor_wear_multiplier = 1;
 
     static <T> List<T> safe(List<T> list) {
@@ -30,6 +32,8 @@ public class Trait {
         for (List<Effect> list : List.of(safe(passive_effects), safe(on_hit_effects), safe(low_health_effects))) {
             list.forEach(e -> ids.add(e.id));
         }
+        safe(while_low_effects).forEach(e -> ids.add(e.id));
+        safe(random_effects).forEach(e -> ids.add(e.id));
         if (burst != null && burst.then != null) ids.add(burst.then.id);
         if (transform != null && transform.charge != null) ids.add(transform.charge.id);
         if (transform != null && transform.buff != null) ids.add(transform.buff.id);
@@ -48,6 +52,13 @@ public class Trait {
         int seconds = 10;
         double below = 0.5;
         double chance = 1;
+    }
+
+    static class RandomEffect extends Effect {
+        double radius = 30;
+        String target = "players";
+        int min_wait = 20;
+        int max_wait = 40;
     }
 
     static class Transform {

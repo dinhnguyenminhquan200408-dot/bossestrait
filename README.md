@@ -31,6 +31,11 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | disarm | 15% chance per attack to drop a player's shield, otherwise the main hand item |
 | super_saiyan | Under 40% health: Slowness IV for 15 s, then full heal, +50% max health, +30% damage, Resistance IV |
 | guard | 25% chance to block a hit over 20 hearts or over 10% of max health |
+| aura_monster | Has Crushing Presence while under 60% health |
+| solar_burn | Every 20-40 s the boss gains Solar Storm II for 30 s |
+| living_bomb | Every 20-40 s, players within 30 blocks get Living Bomb for 5 s |
+| no_magic | Every 20-40 s, players within 30 blocks get Blackout for 1 min |
+| aerial_collapse | Every 20-40 s, players within 12 blocks get Aerial Collapse for 5 s |
 
 Edit `config/bossestrait/traits-v3.json` to change numbers or make new traits, then `/bosstrait reload`.
 

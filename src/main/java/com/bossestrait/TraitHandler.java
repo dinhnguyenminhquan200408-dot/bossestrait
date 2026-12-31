@@ -197,6 +197,8 @@ public class TraitHandler {
             applyHitArmor(mob, name, trait);
             tickTransform(mob, name, trait, health);
             tickBurst(mob, name, trait, health);
+            tickWhileLow(mob, trait, health);
+            tickRandom(mob, name, trait);
         }
     }
 
@@ -299,6 +301,46 @@ public class TraitHandler {
             item.setTarget(player.getUUID()); // only the owner can pick it up
         }
         data.putLong(DISARM_KEY, now + 100);
+    }
+
+    /** Keeps an effect on the boss for as long as its health is under the line. */
+    private static void tickWhileLow(LivingEntity mob, Trait trait, double health) {
+        for (Trait.Effect e : Trait.safe(trait.while_low_effects)) {
+            if (health >= e.below) continue;
+            Holder<MobEffect> holder = effect(e.id);
+            if (holder == null) continue;
+            MobEffectInstance current = mob.getEffect(holder);
+            if (current == null || current.endsWithin(40)) addEffect(mob, holder, 100, e.level);
+        }
+    }
+
+    /** Triggers at random intervals while a survival player is in range. */
+    private static void tickRandom(LivingEntity mob, String name, Trait trait) {
+        int index = 0;
+        for (Trait.RandomEffect e : Trait.safe(trait.random_effects)) {
+            String key = "bossestrait_random_" + name + index++;
+            if (!(mob.level() instanceof ServerLevel level)) return;
+            List<ServerPlayer> players = level.players().stream()
+                    .filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                            && p.distanceToSqr(mob) <= e.radius * e.radius)
+                    .toList();
+            if (players.isEmpty()) continue;
+            CompoundTag data = mob.getPersistentData();
+            long now = level.getGameTime();
+            long next = data.getLong(key);
+            if (next != 0 && now < next) continue;
+            int wait = e.min_wait + mob.getRandom().nextInt(Math.max(1, e.max_wait - e.min_wait + 1));
+            data.putLong(key, now + wait * 20L);
+            if (next == 0) continue; // first sighting only starts the timer
+            Holder<MobEffect> holder = effect(e.id);
+            if (holder == null) continue;
+            if ("self".equals(e.target)) {
+                addEffect(mob, holder, e.seconds * 20, e.level);
+            } else {
+                players.forEach(p -> p.addEffect(
+                        new MobEffectInstance(holder, e.seconds * 20, Math.max(0, e.level - 1)), mob));
+            }
+        }
     }
 
     /** One Hit Wonder: a damage window under half health, followed by an effect on the boss. */

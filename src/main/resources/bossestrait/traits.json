@@ -133,5 +133,66 @@
     "guard_chance": 0.25,
     "guard_damage": 40,
     "guard_health_fraction": 0.1
+  },
+  "aura_monster": {
+    "while_low_effects": [
+      {
+        "id": "monsterspellbooks:crushing_presence",
+        "level": 1,
+        "below": 0.6
+      }
+    ]
+  },
+  "solar_burn": {
+    "random_effects": [
+      {
+        "id": "gtbcs_geomancy_plus:solar_storm",
+        "level": 2,
+        "seconds": 30,
+        "radius": 30,
+        "target": "self",
+        "min_wait": 20,
+        "max_wait": 40
+      }
+    ]
+  },
+  "living_bomb": {
+    "random_effects": [
+      {
+        "id": "born_in_chaos_v1:living_bomb",
+        "level": 1,
+        "seconds": 5,
+        "radius": 30,
+        "target": "players",
+        "min_wait": 20,
+        "max_wait": 40
+      }
+    ]
+  },
+  "no_magic": {
+    "random_effects": [
+      {
+        "id": "gametechbcs_spellbooks:blackout",
+        "level": 1,
+        "seconds": 60,
+        "radius": 30,
+        "target": "players",
+        "min_wait": 20,
+        "max_wait": 40
+      }
+    ]
+  },
+  "aerial_collapse": {
+    "random_effects": [
+      {
+        "id": "gametechbcs_spellbooks:aerial_collapse",
+        "level": 1,
+        "seconds": 5,
+        "radius": 12,
+        "target": "players",
+        "min_wait": 20,
+        "max_wait": 40
+      }
+    ]
   }
 }
