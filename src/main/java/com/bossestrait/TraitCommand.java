@@ -33,6 +33,7 @@ public class TraitCommand {
                         say(c, "Traits: " + String.join(", ", TraitConfig.all().keySet()))))
                 .then(Commands.literal("reload").executes(c -> {
                     if (!TraitConfig.load()) return fail(c, "traits-v3.json has an error, see the log. Old traits kept.");
+                    if (!TraitData.get().load()) return fail(c, "bosses.json has an error, see the log. Old list kept.");
                     refreshLoaded(c);
                     return say(c, "Reloaded " + TraitConfig.all().size() + " traits");
                 })));
@@ -51,15 +52,16 @@ public class TraitCommand {
     private static int change(CommandContext<CommandSourceStack> c, boolean add) {
         ResourceLocation mob = ResourceLocationArgument.getId(c, "mob");
         String trait = StringArgumentType.getString(c, "trait");
+        if (!TraitData.get().readable()) return fail(c, "Fix bosses.json first, then /bosstrait reload");
         if (add && !BuiltInRegistries.ENTITY_TYPE.containsKey(mob)) return fail(c, "No mob with id " + mob);
         if (add && !TraitConfig.all().containsKey(trait)) return fail(c, "No trait named " + trait);
 
-        TraitData data = TraitData.get(c.getSource().getServer());
+        TraitData data = TraitData.get();
         Set<String> set = data.mobs.computeIfAbsent(mob.toString(), k -> new LinkedHashSet<>());
         boolean changed = add ? set.add(trait) : set.remove(trait);
         if (set.isEmpty()) data.mobs.remove(mob.toString());
         if (!changed) return fail(c, mob + (add ? " already has " : " does not have ") + trait);
-        data.setDirty();
+        if (!data.save()) fail(c, "Could not write bosses.json, see the log");
         refreshLoaded(c);
         if (add) {
             for (String id : TraitConfig.all().get(trait).effectIds()) {
@@ -74,15 +76,16 @@ public class TraitCommand {
 
     private static int clear(CommandContext<CommandSourceStack> c) {
         ResourceLocation mob = ResourceLocationArgument.getId(c, "mob");
-        TraitData data = TraitData.get(c.getSource().getServer());
+        TraitData data = TraitData.get();
+        if (!data.readable()) return fail(c, "Fix bosses.json first, then /bosstrait reload");
         if (data.mobs.remove(mob.toString()) == null) return fail(c, mob + " has no traits");
-        data.setDirty();
+        if (!data.save()) fail(c, "Could not write bosses.json, see the log");
         refreshLoaded(c);
         return say(c, "Cleared traits of " + mob);
     }
 
     private static int list(CommandContext<CommandSourceStack> c) {
-        TraitData data = TraitData.get(c.getSource().getServer());
+        TraitData data = TraitData.get();
         if (data.mobs.isEmpty()) return say(c, "No mobs have traits yet");
         data.mobs.forEach((mob, set) -> say(c, mob + ": " + String.join(", ", set)));
         return 1;

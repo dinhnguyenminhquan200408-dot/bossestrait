@@ -6,6 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,6 +20,7 @@ public class BossesTrait {
         modBus.addListener(BossesTrait::setup);
         NeoForge.EVENT_BUS.register(new TraitHandler());
         NeoForge.EVENT_BUS.addListener(TraitCommand::register);
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> TraitData.get().start(e.getServer()));
     }
 
     /** Vanilla caps armor at 30, which would cut Iron Will short. */

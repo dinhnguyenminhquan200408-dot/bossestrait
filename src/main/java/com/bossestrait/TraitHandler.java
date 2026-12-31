@@ -56,7 +56,7 @@ public class TraitHandler {
     private static List<String> traitNames(LivingEntity mob) {
         if (!(mob.level() instanceof ServerLevel level)) return List.of();
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
-        Set<String> names = TraitData.get(level.getServer()).mobs.get(id);
+        Set<String> names = TraitData.get().mobs.get(id);
         return names == null ? List.of() : new ArrayList<>(names);
     }
 

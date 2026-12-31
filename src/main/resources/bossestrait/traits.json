@@ -194,5 +194,36 @@
         "max_wait": 40
       }
     ]
+  },
+  "no_fly_zone": {
+    "random_effects": [
+      {
+        "id": "alexsmobs:sunbird_curse",
+        "level": 1,
+        "seconds": 3,
+        "radius": 30,
+        "target": "players",
+        "min_wait": 1,
+        "max_wait": 1
+      }
+    ]
+  },
+  "slow_hit": {
+    "on_hit_effects": [
+      {
+        "id": "born_in_chaos_v1:overly_heavy_weapon",
+        "level": 1,
+        "seconds": 5,
+        "chance": 1.0
+      }
+    ]
+  },
+  "echoing_strikes": {
+    "passive_effects": [
+      {
+        "id": "irons_spellbooks:echoing_strikes",
+        "level": 4
+      }
+    ]
   }
 }

@@ -36,8 +36,16 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | living_bomb | Every 20-40 s, players within 30 blocks get Living Bomb for 5 s |
 | no_magic | Every 20-40 s, players within 30 blocks get Blackout for 1 min |
 | aerial_collapse | Every 20-40 s, players within 12 blocks get Aerial Collapse for 5 s |
+| no_fly_zone | Players within 30 blocks have Sunbird Curse (Alex's Mobs) |
+| slow_hit | Boss hits apply Overly Heavy Weapon for 5 s |
+| echoing_strikes | Boss always has Echoing Strikes IV |
 
 Edit `config/bossestrait/traits-v3.json` to change numbers or make new traits, then `/bosstrait reload`.
 
 Needs Pufferfish's Attributes, Apothic Attributes and EEEAB's Mobs for those traits.
 The mod raises the armor limit from 30 to 1024 for every entity.
+
+
+## Moving to another world or PC
+Which boss has which trait is in `config/bossestrait/bosses.json`, shared by every world in that game folder.
+For another PC, server or modpack, copy the whole `config/bossestrait` folder.
