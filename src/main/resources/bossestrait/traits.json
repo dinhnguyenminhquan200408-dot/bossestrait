@@ -1,0 +1,34 @@
+{
+  "iron_body": {
+    "attributes": [
+      { "id": "puffish_attributes:ranged_damage", "amount": 0.30, "operation": "add_multiplied_base" },
+      { "id": "puffish_attributes:melee_resistance", "amount": 0.30, "operation": "add_multiplied_base" }
+    ]
+  },
+  "anti_heal": {
+    "on_hit_effects": [
+      { "id": "apothic_attributes:grievous", "level": 5, "seconds": 60 }
+    ]
+  },
+  "regeneration": {
+    "passive_effects": [
+      { "id": "minecraft:regeneration", "level": 2 }
+    ],
+    "low_health_effects": [
+      { "id": "minecraft:regeneration", "level": 4, "seconds": 60, "below": 0.5 }
+    ]
+  },
+  "iron_will": {
+    "low_health_attributes": [
+      { "id": "minecraft:generic.armor", "max": 100, "full_below": 0.4 }
+    ]
+  },
+  "armor_break": {
+    "on_hit_effects": [
+      { "id": "simplyswords:sundered_armor", "level": 1, "seconds": 10 }
+    ]
+  },
+  "armor_corrode": {
+    "armor_wear_multiplier": 3
+  }
+}
