@@ -8,11 +8,23 @@ public class Trait {
     List<Effect> passive_effects;
     List<Effect> on_hit_effects;
     List<Effect> low_health_effects;
-    List<Scaling> low_health_attributes;
+    double armor_per_hit;
+    double armor_max;
+    Burst burst;
+    boolean totem;
     double armor_wear_multiplier = 1;
 
     static <T> List<T> safe(List<T> list) {
         return list == null ? List.of() : list;
+    }
+
+    List<String> effectIds() {
+        List<String> ids = new java.util.ArrayList<>();
+        for (List<Effect> list : List.of(safe(passive_effects), safe(on_hit_effects), safe(low_health_effects))) {
+            list.forEach(e -> ids.add(e.id));
+        }
+        if (burst != null && burst.then != null) ids.add(burst.then.id);
+        return ids;
     }
 
     static class AttributeBonus {
@@ -26,11 +38,13 @@ public class Trait {
         int level = 1;
         int seconds = 10;
         double below = 0.5;
+        double chance = 1;
     }
 
-    static class Scaling {
-        String id;
-        double max;
-        double full_below = 0.4;
+    static class Burst {
+        double below = 0.5;
+        double damage_multiplier = 1;
+        int seconds = 10;
+        Effect then;
     }
 }

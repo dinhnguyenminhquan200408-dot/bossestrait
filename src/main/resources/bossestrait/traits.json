@@ -1,34 +1,130 @@
 {
   "iron_body": {
     "attributes": [
-      { "id": "puffish_attributes:ranged_damage", "amount": 0.30, "operation": "add_multiplied_base" },
-      { "id": "puffish_attributes:melee_resistance", "amount": 0.30, "operation": "add_multiplied_base" }
+      {
+        "id": "puffish_attributes:ranged_damage",
+        "amount": 0.3,
+        "operation": "add_multiplied_base"
+      },
+      {
+        "id": "puffish_attributes:melee_resistance",
+        "amount": 0.3,
+        "operation": "add_multiplied_base"
+      }
     ]
   },
   "anti_heal": {
     "on_hit_effects": [
-      { "id": "apothic_attributes:grievous", "level": 5, "seconds": 60 }
+      {
+        "id": "apothic_attributes:grievous",
+        "level": 5,
+        "seconds": 60
+      }
     ]
   },
   "regeneration": {
     "passive_effects": [
-      { "id": "minecraft:regeneration", "level": 2 }
+      {
+        "id": "minecraft:regeneration",
+        "level": 2
+      }
     ],
     "low_health_effects": [
-      { "id": "minecraft:regeneration", "level": 4, "seconds": 60, "below": 0.5 }
+      {
+        "id": "minecraft:regeneration",
+        "level": 4,
+        "seconds": 60,
+        "below": 0.5
+      }
     ]
   },
   "iron_will": {
-    "low_health_attributes": [
-      { "id": "minecraft:generic.armor", "max": 100, "full_below": 0.4 }
-    ]
+    "armor_per_hit": 5,
+    "armor_max": 50
   },
   "armor_break": {
     "on_hit_effects": [
-      { "id": "simplyswords:sundered_armor", "level": 1, "seconds": 10 }
+      {
+        "id": "simplyswords:sundered_armor",
+        "level": 1,
+        "seconds": 10
+      }
     ]
   },
   "armor_corrode": {
     "armor_wear_multiplier": 3
+  },
+  "piercing": {
+    "on_hit_effects": [
+      {
+        "id": "eeeabsmobs:armor_lower_effect",
+        "level": 2,
+        "seconds": 15,
+        "chance": 1.0
+      }
+    ]
+  },
+  "one_hit_wonder": {
+    "burst": {
+      "below": 0.5,
+      "damage_multiplier": 4,
+      "seconds": 10,
+      "then": {
+        "id": "minecraft:weakness",
+        "level": 1,
+        "seconds": 30
+      }
+    }
+  },
+  "speedy_boost": {
+    "passive_effects": [
+      {
+        "id": "minecraft:speed",
+        "level": 3
+      }
+    ]
+  },
+  "totem": {
+    "totem": true
+  },
+  "bleeding": {
+    "on_hit_effects": [
+      {
+        "id": "apothic_attributes:bleeding",
+        "level": 1,
+        "seconds": 5,
+        "chance": 0.25
+      }
+    ]
+  },
+  "wither": {
+    "on_hit_effects": [
+      {
+        "id": "minecraft:wither",
+        "level": 1,
+        "seconds": 5,
+        "chance": 0.25
+      }
+    ]
+  },
+  "poison": {
+    "on_hit_effects": [
+      {
+        "id": "minecraft:poison",
+        "level": 1,
+        "seconds": 5,
+        "chance": 0.25
+      }
+    ]
+  },
+  "tremor_step": {
+    "low_health_effects": [
+      {
+        "id": "gtbcs_geomancy_plus:tremor_step_effect",
+        "level": 3,
+        "seconds": 60,
+        "below": 0.6667
+      }
+    ]
   }
 }

@@ -32,7 +32,7 @@ public class TraitCommand {
                 .then(Commands.literal("traits").executes(c ->
                         say(c, "Traits: " + String.join(", ", TraitConfig.all().keySet()))))
                 .then(Commands.literal("reload").executes(c -> {
-                    if (!TraitConfig.load()) return fail(c, "traits.json has an error, see the log. Old traits kept.");
+                    if (!TraitConfig.load()) return fail(c, "traits-v2.json has an error, see the log. Old traits kept.");
                     refreshLoaded(c);
                     return say(c, "Reloaded " + TraitConfig.all().size() + " traits");
                 })));
@@ -61,6 +61,14 @@ public class TraitCommand {
         if (!changed) return fail(c, mob + (add ? " already has " : " does not have ") + trait);
         data.setDirty();
         refreshLoaded(c);
+        if (add) {
+            for (String id : TraitConfig.all().get(trait).effectIds()) {
+                ResourceLocation key = ResourceLocation.tryParse(String.valueOf(id));
+                if (key == null || !BuiltInRegistries.MOB_EFFECT.containsKey(key)) {
+                    fail(c, "Warning: effect not found (is its mod installed?): " + id);
+                }
+            }
+        }
         return say(c, (add ? "Added " : "Removed ") + trait + (add ? " to " : " from ") + mob);
     }
 

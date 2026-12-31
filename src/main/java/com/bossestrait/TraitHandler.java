@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -22,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -33,6 +36,10 @@ import java.util.Set;
 public class TraitHandler {
     private static final String PASSIVE_KEY = "bossestrait_passive";
     private static final String LOW_KEY = "bossestrait_low_";
+    private static final String HITS_KEY = "bossestrait_hits_";
+    private static final String BURST_END_KEY = "bossestrait_burst_end_";
+    private static final String BURST_USED_KEY = "bossestrait_burst_used_";
+    private static final String TOTEM_KEY = "bossestrait_totem_used";
     private static final Set<String> WARNED = new HashSet<>();
     /** The effect we are adding right now, so bosses that ignore it (undead vs regen) still get it. */
     private static MobEffectInstance forcing;
@@ -173,18 +180,86 @@ public class TraitHandler {
                 }
             }
 
-            // Grows as health falls; reaches max at full_below.
-            int slot = 0;
-            for (Trait.Scaling s : Trait.safe(trait.low_health_attributes)) {
-                ResourceLocation id = modifierId(name, 100 + slot++);
-                AttributeInstance instance = attribute(mob, s.id);
-                if (instance == null) continue;
-                double range = Math.max(0.01, 1 - s.full_below);
-                double amount = s.max * Math.min(1, Math.max(0, (1 - health) / range));
-                instance.addOrUpdateTransientModifier(
-                        new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+            applyHitArmor(mob, name, trait);
+            tickBurst(mob, name, trait, health);
+        }
+    }
+
+    /** Iron Will: armor built up from the hits taken so far. */
+    private static void applyHitArmor(LivingEntity mob, String name, Trait trait) {
+        if (trait.armor_per_hit <= 0) return;
+        AttributeInstance armor = attribute(mob, "minecraft:generic.armor");
+        if (armor == null) return;
+        int hits = mob.getPersistentData().getInt(HITS_KEY + name);
+        double amount = Math.min(trait.armor_max, hits * trait.armor_per_hit);
+        armor.addOrUpdateTransientModifier(new AttributeModifier(
+                modifierId(name, 100), amount, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** One Hit Wonder: a damage window under half health, followed by an effect on the boss. */
+    private static void tickBurst(LivingEntity mob, String name, Trait trait, double health) {
+        Trait.Burst burst = trait.burst;
+        if (burst == null) return;
+        CompoundTag data = mob.getPersistentData();
+        String end = BURST_END_KEY + name;
+        String used = BURST_USED_KEY + name;
+        long now = mob.level().getGameTime();
+        if (data.contains(end)) {
+            if (now >= data.getLong(end)) {
+                data.remove(end);
+                Holder<MobEffect> holder = burst.then == null ? null : effect(burst.then.id);
+                if (holder != null) addEffect(mob, holder, burst.then.seconds * 20, burst.then.level);
+            }
+        } else if (health >= burst.below) {
+            data.remove(used);
+        } else if (!data.getBoolean(used)) {
+            data.putBoolean(used, true);
+            data.putLong(end, now + burst.seconds * 20L);
+        }
+    }
+
+    @SubscribeEvent
+    public void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof LivingEntity boss) || boss.level().isClientSide()
+                || event.getEntity() == boss) return;
+        CompoundTag data = boss.getPersistentData();
+        for (String name : traitNames(boss)) {
+            Trait trait = TraitConfig.all().get(name);
+            if (trait != null && trait.burst != null
+                    && boss.level().getGameTime() < data.getLong(BURST_END_KEY + name)) {
+                event.setAmount((float) (event.getAmount() * trait.burst.damage_multiplier));
             }
         }
+    }
+
+    /** Counts hits a traited boss takes. */
+    @SubscribeEvent
+    public void onHurt(LivingDamageEvent.Post event) {
+        LivingEntity mob = event.getEntity();
+        if (mob.level().isClientSide() || event.getNewDamage() <= 0) return;
+        for (String name : traitNames(mob)) {
+            Trait trait = TraitConfig.all().get(name);
+            if (trait == null || trait.armor_per_hit <= 0) continue;
+            CompoundTag data = mob.getPersistentData();
+            data.putInt(HITS_KEY + name, data.getInt(HITS_KEY + name) + 1);
+            applyHitArmor(mob, name, trait);
+        }
+    }
+
+    /** Totem: once per boss, cancel death and restore full health. */
+    @SubscribeEvent
+    public void onDeath(LivingDeathEvent event) {
+        LivingEntity mob = event.getEntity();
+        if (mob.level().isClientSide() || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        CompoundTag data = mob.getPersistentData();
+        if (data.getBoolean(TOTEM_KEY) || traitsOf(mob).stream().noneMatch(t -> t.totem)) return;
+        data.putBoolean(TOTEM_KEY, true);
+        event.setCanceled(true);
+        mob.setHealth(mob.getMaxHealth());
+        addEffect(mob, MobEffects.REGENERATION, 900, 2);
+        addEffect(mob, MobEffects.ABSORPTION, 100, 2);
+        addEffect(mob, MobEffects.FIRE_RESISTANCE, 800, 1);
+        mob.level().broadcastEntityEvent(mob, (byte) 35); // totem particles and sound
     }
 
     @SubscribeEvent
@@ -205,7 +280,7 @@ public class TraitHandler {
         for (Trait trait : traitsOf(boss)) {
             for (Trait.Effect e : Trait.safe(trait.on_hit_effects)) {
                 Holder<MobEffect> holder = effect(e.id);
-                if (holder != null) {
+                if (holder != null && boss.getRandom().nextDouble() < e.chance) {
                     victim.addEffect(new MobEffectInstance(holder, e.seconds * 20, Math.max(0, e.level - 1)), boss);
                 }
             }
