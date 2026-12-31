@@ -20,6 +20,7 @@ public class BossesTrait {
         modBus.addListener(BossesTrait::setup);
         NeoForge.EVENT_BUS.register(new TraitHandler());
         NeoForge.EVENT_BUS.register(new Extras());
+        NeoForge.EVENT_BUS.register(new Extras2());
         NeoForge.EVENT_BUS.addListener(TraitCommand::register);
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> TraitData.get().start(e.getServer()));
     }

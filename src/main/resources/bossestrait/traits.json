@@ -283,5 +283,38 @@
     "frenzy_step": 0.05,
     "frenzy_max": 10,
     "frenzy_reset_seconds": 8
+  },
+  "executioner": {
+    "execute_below": 0.3,
+    "execute_multiplier": 1.5
+  },
+  "anti_ranged": {
+    "range_free_blocks": 5,
+    "range_reduction_per_block": 0.04,
+    "range_reduction_max": 0.6
+  },
+  "sleeping_giant": {
+    "growth_per_minute": 0.1,
+    "growth_max": 1.0
+  },
+  "blink": {
+    "blink_chance": 0.25
+  },
+  "meteor": {
+    "meteor_seconds": 12,
+    "meteor_power": 3
+  },
+  "cleanser": {
+    "cleanse_seconds": 20
+  },
+  "thief": {
+    "steal_chance": 1.0
+  },
+  "pack_leader": {
+    "pack_radius": 12
+  },
+  "blood_moon": {
+    "night_damage_multiplier": 1.5,
+    "night_reduction": 0.25
   }
 }

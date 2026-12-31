@@ -49,6 +49,15 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | mana_eater | Hits drain 30 Iron's Spells mana and heal the boss 2% |
 | last_stand | At 10% health, immune for 5 s, then takes 50% more damage |
 | frenzy | Each hit gives +5% speed and damage (max 10), reset after 8 s without a hit |
+| executioner | 50% more damage to players under 30% health |
+| anti_ranged | 4% less damage per block beyond 5, up to 60% |
+| sleeping_giant | +10% damage per minute of fighting, up to +100% |
+| blink | 25% chance after a hit to teleport behind the attacker |
+| meteor | Every 12 s marks a player, explodes there 2 s later |
+| cleanser | Removes harmful effects every 20 s (except Slowness and Weakness) |
+| thief | Each hit steals one good effect |
+| pack_leader | Hostile mobs within 12 blocks get Speed II and Strength I |
+| blood_moon | At night: 50% more damage, takes 25% less |
 | slow_hit | Boss hits apply Overly Heavy Weapon for 5 s |
 | echoing_strikes | Boss always has Echoing Strikes IV |
 

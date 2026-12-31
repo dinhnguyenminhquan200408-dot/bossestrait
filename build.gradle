@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.91'
 }
 
-version = '1.6.0'
+version = '1.7.0'
 group = 'com.bossestrait'
 base { archivesName = 'bossestrait-neoforge-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)

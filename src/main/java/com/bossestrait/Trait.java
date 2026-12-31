@@ -24,6 +24,10 @@ public class Trait {
     int last_stand_seconds = 5, frenzy_max = 10, frenzy_reset_seconds = 8, pull_seconds;
     int shockwave_hits, shockwave_window_seconds = 3;
     Summon summon;
+    double execute_below = 0.3, execute_multiplier, range_free_blocks = 5, range_reduction_per_block;
+    double range_reduction_max = 0.6, growth_per_minute, growth_max = 1, blink_chance, steal_chance;
+    double pack_radius, night_damage_multiplier, night_reduction, meteor_power = 3;
+    int meteor_seconds, cleanse_seconds;
     double arrow_damage_reduction;
     List<Effect> while_low_effects;
     List<RandomEffect> random_effects;
