@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -375,6 +376,12 @@ public class TraitHandler {
             victim.level().playSound(null, victim.blockPosition(), SoundEvents.SHIELD_BLOCK,
                     SoundSource.HOSTILE, 1f, 1f);
             return;
+        }
+        if (event.getSource().getDirectEntity() instanceof AbstractArrow) {
+            for (Trait trait : traitsOf(victim)) {
+                double keep = 1 - Math.min(1, Math.max(0, trait.arrow_damage_reduction));
+                event.setAmount((float) (event.getAmount() * keep));
+            }
         }
         if (!(event.getSource().getEntity() instanceof LivingEntity boss) || victim == boss) return;
 

@@ -28,7 +28,7 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | speedy_boost | Speed III forever |
 | totem | Once per boss: cancels death and heals to full |
 | bleeding / wither / poison | 25% chance per hit, level III for 5 s |
-| disarm | 15% chance per attack to drop a player's shield, otherwise the main hand item |
+| disarm | 30% chance per attack to drop a player's shield, otherwise the main hand item |
 | super_saiyan | Under 40% health: Slowness IV for 15 s, then full heal, +50% max health, +30% damage, Resistance IV |
 | guard | 25% chance to block a hit over 20 hearts or over 10% of max health |
 | aura_monster | Has Crushing Presence while under 60% health |
@@ -37,6 +37,9 @@ Example: `/bosstrait add minecraft:wither iron_body`
 | no_magic | Every 20-40 s, players within 30 blocks get Blackout for 1 min |
 | aerial_collapse | Every 20-40 s, players within 12 blocks get Aerial Collapse for 5 s |
 | no_fly_zone | Players within 30 blocks have Sunbird Curse (Alex's Mobs) |
+| armoring | +30% armor |
+| shield | Takes 40% less arrow damage |
+| plated | Takes 40% less arrow damage |
 | slow_hit | Boss hits apply Overly Heavy Weapon for 5 s |
 | echoing_strikes | Boss always has Echoing Strikes IV |
 

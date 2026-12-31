@@ -39,6 +39,12 @@ public class TraitConfig {
                 }
             }
             boolean added = false;
+            if (!user.has("armoring") && user.has("disarm")) {
+                JsonObject disarm = user.getAsJsonObject("disarm");
+                if (disarm.has("disarm_chance") && disarm.get("disarm_chance").getAsDouble() == 0.15) {
+                    disarm.addProperty("disarm_chance", 0.3);
+                }
+            }
             for (var entry : builtIn.entrySet()) {
                 if (!user.has(entry.getKey())) {
                     user.add(entry.getKey(), entry.getValue());

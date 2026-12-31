@@ -19,6 +19,7 @@ public class Trait {
     double guard_damage = 40;
     double guard_health_fraction = 0.1;
     Transform transform;
+    double arrow_damage_reduction;
     List<Effect> while_low_effects;
     List<RandomEffect> random_effects;
     double armor_wear_multiplier = 1;

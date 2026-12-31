@@ -111,7 +111,7 @@
     ]
   },
   "disarm": {
-    "disarm_chance": 0.15
+    "disarm_chance": 0.3
   },
   "super_saiyan": {
     "transform": {
@@ -225,5 +225,20 @@
         "level": 4
       }
     ]
+  },
+  "armoring": {
+    "attributes": [
+      {
+        "id": "minecraft:generic.armor",
+        "amount": 0.3,
+        "operation": "add_multiplied_total"
+      }
+    ]
+  },
+  "shield": {
+    "arrow_damage_reduction": 0.4
+  },
+  "plated": {
+    "arrow_damage_reduction": 0.4
   }
 }
