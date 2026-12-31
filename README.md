@@ -1,19 +1,9 @@
 # Bosses Trait (NeoForge 1.21.1)
 
-Not compiled or tested yet. Build it first.
+Builds on GitHub; not yet tested in game.
 
-## Get the .jar with GitHub (free)
-1. Make a new repository on github.com.
-2. "Add file > Upload files": drag in everything inside this folder, including `.github`.
-   If `.github` does not upload, use "Add file > Create new file", name it
-   `.github/workflows/build.yml` and paste the contents of that file.
-3. Open the Actions tab, open the "Build mod" run, download `bossestrait-jar`.
-4. Unzip it and put the .jar in your `mods` folder.
-
-If the run fails, copy the red error text back into the chat.
-
-## Or build on your PC
-Install JDK 21 and Gradle 8.14, then run `gradle build`. The jar is in `build/libs`.
+## Download
+Open **Releases** on the repository page and download the `.jar`, then put it in your `mods` folder.
 
 ## In game (needs cheats / op)
     /bosstrait add <mob id> <trait>

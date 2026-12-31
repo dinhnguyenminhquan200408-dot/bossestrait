@@ -1,5 +1,7 @@
 name: Build mod
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +19,7 @@ jobs:
         with:
           name: bossestrait-jar
           path: build/libs/*.jar
+      - name: Publish the jar as a download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" build/libs/*.jar --title "Bosses Trait build ${{ github.run_number }}" --notes "NeoForge 1.21.1" --target "${{ github.sha }}"
